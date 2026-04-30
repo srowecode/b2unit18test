@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Vocabulary Test (50 Questions)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .quiz-container {
+            background: #fff;
+            max-width: 700px;
+            width: 100%;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 24px;
+            text-align: center;
+            color: #2c3e50;
+        }
+        .progress-bar-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 12px;
+            background-color: #3498db;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .question-number {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #7f8c8d;
+        }
+        .question-text {
+            font-size: 18px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            padding: 15px;
+            background-color: #f9fbfd;
+            border-left: 4px solid #3498db;
+            border-radius: 4px;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option {
+            padding: 12px 15px;
+            background: #ecf0f1;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+        .option:hover {
+            background: #dfe6e9;
+        }
+        .option.selected {
+            border-color: #3498db;
+            background: #e1f0fa;
+        }
+        .btn {
+            margin-top: 25px;
+            width: 100%;
+            padding: 12px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background-color: #27ae60;
+        }
+        .btn:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        #results-screen {
+            display: none;
+        }
+        .score {
+            font-size: 32px;
+            text-align: center;
+            font-weight: bold;
+            color: #2ecc71;
+            margin: 20px 0;
+        }
+        .error-item {
+            background: #fff5f5;
+            border-left: 4px solid #e74c3c;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+        .error-question {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .error-explanation {
+            color: #c0392b;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quiz-screen">
+    <h1>Vocabulary Test (50 Questions)</h1>
+    
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    
+    <div class="question-number" id="question-number">Question 1 of 50</div>
+    <div class="question-text" id="question-text"></div>
+    
+    <div class="options-container" id="options-container">
+        <!-- Options injected via JS -->
+    </div>
+    
+    <button class="btn" id="next-btn" disabled>Next Question</button>
+</div>
+
+<div class="quiz-container" id="results-screen">
+    <h1>Test Results</h1>
+    <div class="score" id="score-text"></div>
+    <p style="text-align: center; color: #7f8c8d;">Review your mistakes below:</p>
+    <div id="errors-container"></div>
+    <button class="btn" onclick="location.reload()">Take Quiz Again</button>
+</div>
+
+<script>
+    const questions = [{"q": "A: Are we delaying the project?<br>B: No, we decided to [ &nbsp;&nbsp;&nbsp; ] with it. <br><small>(\u3044\u3044\u3048\u3001\u8a08\u753b\u3092\u524d\u9032\u3055\u305b\u308b\u3053\u3068\u306b\u3057\u307e\u3057\u305f\u3002)</small>", "options": ["push ahead", "hold back", "brush aside", "lose sight of"], "answer": 0, "explanation": "\u6b63\u89e3\u306f\u300cpush ahead\u300d\u3067\u3059\u3002\u56f0\u96e3\u306b\u3082\u304b\u304b\u308f\u3089\u305a\u524d\u9032\u3059\u308b\u3053\u3068\u3092\u610f\u5473\u3057\u307e\u3059\u3002"}, {"q": "A: Why is he always arguing?<br>B: He just likes to [ &nbsp;&nbsp;&nbsp; ] trouble in the office. <br><small>(\u5f7c\u306f\u8077\u5834\u3067\u554f\u984c\u3092\u5f15\u304d\u8d77\u3053\u3059\u306e\u304c\u597d\u304d\u306a\u3060\u3051\u3067\u3059\u3002)</small>", "options": ["set up", "work out", "stir up", "reach out"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300cstir up\u300d\u3067\u3059\u3002\u554f\u984c\u3084\u9a12\u304e\u3092\u5f15\u304d\u8d77\u3053\u3059\u30fb\u717d\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: Did you spend a long time on this presentation?<br>B: Not really, I had to [ &nbsp;&nbsp;&nbsp; ] it at the last minute. <br><small>(\u3044\u3044\u3048\u3001\u76f4\u524d\u306b\u6025\u3044\u3067\u307e\u3068\u3081\u308b\u5fc5\u8981\u304c\u3042\u308a\u307e\u3057\u305f\u3002)</small>", "options": ["lay out", "throw together", "call out", "win back"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300cthrow together\u300d\u3067\u3059\u3002\u8a08\u753b\u306a\u3057\u306b\u6025\u3044\u3067\u307e\u3068\u3081\u308b\u30fb\u4f5c\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: The hotel offered us a free upgrade.<br>B: You should definitely [ &nbsp;&nbsp;&nbsp; ] that offer! <br><small>(\u7d76\u5bfe\u306b\u305d\u306e\u7533\u3057\u51fa\u3092\u5229\u7528\u3059\u308b\u3079\u304d\u3060\u3088\uff01)</small>", "options": ["lose sight of", "abide by", "stand by", "take advantage of"], "answer": 3, "explanation": "\u6b63\u89e3\u306f\u300ctake advantage of\u300d\u3067\u3059\u3002\u6a5f\u4f1a\u3084\u4eba\u3092\u81ea\u5206\u306e\u5229\u76ca\u306e\u305f\u3081\u306b\u5229\u7528\u3059\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: Did you see anyone you know at the mall?<br>B: Yes, I happened to [ &nbsp;&nbsp;&nbsp; ] an old friend. <br><small>(\u306f\u3044\u3001\u6614\u306e\u53cb\u4eba\u306b\u601d\u3044\u304c\u3051\u305a\u906d\u9047\u3057\u307e\u3057\u305f\u3002)</small>", "options": ["run into", "run by", "draw up", "bring in"], "answer": 0, "explanation": "\u6b63\u89e3\u306f\u300crun into\u300d\u3067\u3059\u3002\u601d\u3044\u304c\u3051\u305a\u8ab0\u304b\u306b\u906d\u9047\u3059\u308b\u3053\u3068\u3092\u610f\u5473\u3057\u307e\u3059\u3002"}, {"q": "A: I don't understand the new policy.<br>B: The manager will [ &nbsp;&nbsp;&nbsp; ] the details during the meeting. <br><small>(\u30de\u30cd\u30fc\u30b8\u30e3\u30fc\u304c\u4f1a\u8b70\u3067\u8a73\u7d30\u3092\u660e\u78ba\u306b\u8aac\u660e\u3057\u307e\u3059\u3002)</small>", "options": ["brush aside", "mitigate", "lay out", "escalate"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300clay out\u300d\u3067\u3059\u3002\u8a08\u753b\u3084\u8003\u3048\u3092\u660e\u78ba\u306b\u8aac\u660e\u30fb\u63d0\u793a\u3059\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: How are we going to discuss this issue with the client?<br>B: I will [ &nbsp;&nbsp;&nbsp; ] a zoom meeting for tomorrow. <br><small>(\u660e\u65e5\u306eZoom\u4f1a\u8b70\u3092\u6e96\u5099\u3057\u307e\u3059\u3002)</small>", "options": ["set up", "win back", "get by", "slip by"], "answer": 0, "explanation": "\u6b63\u89e3\u306f\u300cset up\u300d\u3067\u3059\u3002\u4f1a\u8b70\u3084\u6a5f\u5668\u306a\u3069\u3092\u6e96\u5099\u30fb\u624b\u914d\u3059\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: Why didn't you tell him the truth?<br>B: I didn't want to hurt his feelings, so I decided to [ &nbsp;&nbsp;&nbsp; ]. <br><small>(\u5f7c\u306e\u6c17\u6301\u3061\u3092\u50b7\u3064\u3051\u305f\u304f\u306a\u304b\u3063\u305f\u306e\u3067\u3001\u611f\u60c5\u3092\u6291\u3048\u308b\u30fb\u63a7\u3048\u308b\u3053\u3068\u306b\u3057\u307e\u3057\u305f\u3002)</small>", "options": ["move forward", "get on with", "come up with", "hold back"], "answer": 3, "explanation": "\u6b63\u89e3\u306f\u300chold back\u300d\u3067\u3059\u3002\u611f\u60c5\u3092\u6291\u3048\u308b\u3001\u307e\u305f\u306f\u9032\u884c\u3092\u9045\u3089\u305b\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u4f7f\u308f\u308c\u307e\u3059\u3002"}, {"q": "A: Did the boss listen to your suggestions?<br>B: No, he just tried to [ &nbsp;&nbsp;&nbsp; ] them. <br><small>(\u3044\u3044\u3048\u3001\u5f7c\u306f\u79c1\u306e\u63d0\u6848\u3092\u7121\u8996\u3057\u3088\u3046\u3068\u3057\u307e\u3057\u305f\u3002)</small>", "options": ["reach out", "brush aside", "bring in", "abide by"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300cbrush aside\u300d\u3067\u3059\u3002\u610f\u898b\u3084\u61f8\u5ff5\u3092\u91cd\u8981\u3067\u306a\u3044\u3082\u306e\u3068\u3057\u3066\u7121\u8996\u3059\u308b\uff08\u8efd\u304f\u3042\u3057\u3089\u3046\uff09\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: Let's just ignore the bug in the software for now.<br>B: Bad idea. It will definitely [ &nbsp;&nbsp;&nbsp; ] us later. <br><small>(\u5f8c\u3067\u79c1\u305f\u3061\u306b\u60aa\u5f71\u97ff\u3092\u53ca\u307c\u3059\u3053\u3068\u306b\u306a\u308a\u307e\u3059\u3002)</small>", "options": ["come back to bite", "stand by", "fly by", "work out"], "answer": 0, "explanation": "\u6b63\u89e3\u306f\u300ccome back to bite\u300d\u3067\u3059\u3002\u5f8c\u306b\u306a\u3063\u3066\u60aa\u3044\u7d50\u679c\u3068\u3057\u3066\u623b\u3063\u3066\u304f\u308b\uff08\u3057\u3063\u307a\u8fd4\u3057\u3092\u98df\u3089\u3046\uff09\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: Did anyone say anything about his inappropriate joke?<br>B: Yes, Mary decided to [ &nbsp;&nbsp;&nbsp; ] him in front of everyone. <br><small>(\u306f\u3044\u3001\u30e1\u30a2\u30ea\u30fc\u304c\u7686\u306e\u524d\u3067\u5f7c\u3092\u975e\u96e3\u3057\u307e\u3057\u305f\u3002)</small>", "options": ["draw up", "throw together", "call out", "win back"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300ccall out\u300d\u3067\u3059\u3002\u60aa\u3044\u884c\u52d5\u306a\u3069\u3092\u6307\u6458\u3057\u3001\u975e\u96e3\u3059\u308b\u3053\u3068\u3092\u610f\u5473\u3057\u307e\u3059\u3002"}, {"q": "A: We lost a lot of customers last quarter.<br>B: We need a solid campaign to [ &nbsp;&nbsp;&nbsp; ] them. <br><small>(\u5931\u3063\u305f\u9867\u5ba2\u3092\u53d6\u308a\u623b\u3059\u305f\u3081\u306e\u78ba\u56fa\u305f\u308b\u30ad\u30e3\u30f3\u30da\u30fc\u30f3\u304c\u5fc5\u8981\u3067\u3059\u3002)</small>", "options": ["win back", "lose sight of", "push ahead", "brush aside"], "answer": 0, "explanation": "\u6b63\u89e3\u306f\u300cwin back\u300d\u3067\u3059\u3002\u5931\u3063\u305f\u3082\u306e\uff08\u9867\u5ba2\u3084\u4fe1\u983c\u306a\u3069\uff09\u3092\u53d6\u308a\u623b\u3059\u3053\u3068\u3092\u610f\u5473\u3057\u307e\u3059\u3002"}, {"q": "A: How are we going to fix this error?<br>B: I need some time to [ &nbsp;&nbsp;&nbsp; ] a solution. <br><small>(\u89e3\u6c7a\u7b56\u3092\u8003\u3048\u51fa\u3059\u305f\u3081\u306e\u6642\u9593\u304c\u5fc5\u8981\u3067\u3059\u3002)</small>", "options": ["get by", "come up with", "slip by", "stir up"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300ccome up with\u300d\u3067\u3059\u3002\u30a2\u30a4\u30c7\u30a2\u3084\u89e3\u6c7a\u7b56\u3092\u8003\u3048\u51fa\u3059\u30fb\u601d\u3044\u3064\u304f\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: The project has been delayed for weeks.<br>B: It's time to [ &nbsp;&nbsp;&nbsp; ] and make some real progress. <br><small>(\u524d\u9032\u3057\u3001\u672c\u683c\u7684\u306a\u9032\u6b69\u3092\u9042\u3052\u308b\u6642\u3067\u3059\u3002)</small>", "options": ["hold back", "sit by", "pass by", "move forward"], "answer": 3, "explanation": "\u6b63\u89e3\u306f\u300cmove forward\u300d\u3067\u3059\u3002\u524d\u9032\u3059\u308b\u3001\u9032\u5c55\u3059\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: We don't have the expertise to fix the server.<br>B: We should [ &nbsp;&nbsp;&nbsp; ] an outside consultant. <br><small>(\u5916\u90e8\u306e\u30b3\u30f3\u30b5\u30eb\u30bf\u30f3\u30c8\u3092\u95a2\u4e0e\u3055\u305b\u308b\u30fb\u96c7\u3046\u3079\u304d\u3067\u3059\u3002)</small>", "options": ["walk by", "bring in", "drift by", "call out"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300cbring in\u300d\u3067\u3059\u3002\u5c02\u9580\u5bb6\u306a\u3069\u3092\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u306b\u95a2\u4e0e\u3055\u305b\u308b\u3001\u96c7\u3044\u5165\u308c\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: I'm worried about the schedule conflict.<br>B: Don't worry, we will [ &nbsp;&nbsp;&nbsp; ] it somehow. <br><small>(\u5fc3\u914d\u3057\u306a\u3044\u3067\u3001\u3069\u3046\u306b\u304b\u3057\u3066\u89e3\u6c7a\u3057\u307e\u3059\u304b\u3089\u3002)</small>", "options": ["work out", "stir up", "take advantage of", "lose sight of"], "answer": 0, "explanation": "\u6b63\u89e3\u306f\u300cwork out\u300d\u3067\u3059\u3002\u554f\u984c\u3084\u56f0\u96e3\u3092\u89e3\u6c7a\u3059\u308b\u3001\u3046\u307e\u304f\u3044\u304f\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: I need some advice on my career.<br>B: You should [ &nbsp;&nbsp;&nbsp; ] to the alumni network. <br><small>(\u540c\u7a93\u4f1a\u306e\u30cd\u30c3\u30c8\u30ef\u30fc\u30af\u306b\u9023\u7d61\u3092\u53d6\u308b\u3079\u304d\u3067\u3059\u3002)</small>", "options": ["brush aside", "escalate", "reach out", "abide by"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300creach out\u300d\u3067\u3059\u3002\u63f4\u52a9\u3084\u60c5\u5831\u3092\u6c42\u3081\u3066\u4eba\u306b\u9023\u7d61\u3092\u53d6\u308b\u30fb\u30a2\u30d7\u30ed\u30fc\u30c1\u3059\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: Are we ready to sign the agreement?<br>B: Almost. The lawyer just needs to [ &nbsp;&nbsp;&nbsp; ] the final contract. <br><small>(\u5f01\u8b77\u58eb\u304c\u6700\u7d42\u7684\u306a\u5951\u7d04\u66f8\u3092\u4f5c\u6210\u3059\u308b\u3060\u3051\u3067\u3059\u3002)</small>", "options": ["throw together", "stand by", "draw up", "run into"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300cdraw up\u300d\u3067\u3059\u3002\u516c\u5f0f\u306a\u6587\u66f8\u3084\u8a08\u753b\u3092\u4f5c\u6210\u30fb\u6e96\u5099\u3059\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: We've been focusing too much on minor details.<br>B: Yes, we shouldn't [ &nbsp;&nbsp;&nbsp; ] our main objective. <br><small>(\u306f\u3044\u3001\u79c1\u305f\u3061\u306f\u4e3b\u8981\u306a\u76ee\u6a19\u3092\u898b\u5931\u3046\u30fb\u5fd8\u308c\u308b\u3079\u304d\u3067\u306f\u3042\u308a\u307e\u305b\u3093\u3002)</small>", "options": ["take advantage of", "get on with", "push ahead", "lose sight of"], "answer": 3, "explanation": "\u6b63\u89e3\u306f\u300close sight of\u300d\u3067\u3059\u3002\u91cd\u8981\u306a\u3053\u3068\u3084\u76ee\u6a19\u3092\u898b\u5931\u3046\u30fb\u5fd8\u308c\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: The interruption was annoying, but we have limited time.<br>B: Let's just [ &nbsp;&nbsp;&nbsp; ] the presentation. <br><small>(\u30d7\u30ec\u30bc\u30f3\u30c6\u30fc\u30b7\u30e7\u30f3\u3092\u305d\u306e\u307e\u307e\u9032\u3081\u307e\u3057\u3087\u3046\u3002)</small>", "options": ["hold back", "get on with", "brush aside", "sit by"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300cget on with\u300d\u3067\u3059\u3002\u4e2d\u65ad\u3057\u305f\u5f8c\u306a\u3069\u306b\u7269\u4e8b\u3092\u7d9a\u3051\u308b\u30fb\u9032\u3081\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: The new pricing model is very unpopular.<br>B: Yes, the company is facing a huge [ &nbsp;&nbsp;&nbsp; ] from its users. <br><small>(\u306f\u3044\u3001\u4f1a\u793e\u306f\u30e6\u30fc\u30b6\u30fc\u304b\u3089\u306e\u6fc0\u3057\u3044\u53cd\u767a\u306b\u76f4\u9762\u3057\u3066\u3044\u307e\u3059\u3002)</small>", "options": ["transparency", "compliance", "backlash", "consent"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300cbacklash\u300d\u3067\u3059\u3002\u5f37\u3044\u53cd\u5bfe\u3084\u6297\u8b70\u3001\u53cd\u767a\u3092\u610f\u5473\u3059\u308b\u540d\u8a5e\u3067\u3059\u3002"}, {"q": "A: The public doesn't trust the government right now.<br>B: They need to improve [ &nbsp;&nbsp;&nbsp; ] in their decision-making. <br><small>(\u610f\u601d\u6c7a\u5b9a\u306b\u304a\u3051\u308b\u900f\u660e\u6027\u3092\u5411\u4e0a\u3055\u305b\u308b\u5fc5\u8981\u304c\u3042\u308a\u307e\u3059\u3002)</small>", "options": ["infringement", "transparency", "harassment", "overwork"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300ctransparency\u300d\u3067\u3059\u3002\u60c5\u5831\u304c\u96a0\u3055\u308c\u305a\u516c\u958b\u3055\u308c\u3066\u3044\u308b\u72b6\u614b\uff08\u900f\u660e\u6027\uff09\u3092\u610f\u5473\u3057\u307e\u3059\u3002"}, {"q": "A: The new software might cause some initial errors.<br>B: We must find ways to [ &nbsp;&nbsp;&nbsp; ] the impact on our users. <br><small>(\u30e6\u30fc\u30b6\u30fc\u3078\u306e\u60aa\u5f71\u97ff\u3092\u8efd\u6e1b\u3059\u308b\u65b9\u6cd5\u3092\u898b\u3064\u3051\u306a\u3051\u308c\u3070\u306a\u308a\u307e\u305b\u3093\u3002)</small>", "options": ["escalate", "mitigate", "stir up", "abide by"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300cmitigate\u300d\u3067\u3059\u3002\u60aa\u5f71\u97ff\u3084\u554f\u984c\u3092\u548c\u3089\u3052\u308b\u30fb\u8efd\u6e1b\u3059\u308b\u3068\u3044\u3046\u610f\u5473\u306e\u52d5\u8a5e\u3067\u3059\u3002"}, {"q": "A: AI is changing the way we work rapidly.<br>B: Yes, many employees will require [ &nbsp;&nbsp;&nbsp; ] to adapt to new technologies. <br><small>(\u306f\u3044\u3001\u591a\u304f\u306e\u5f93\u696d\u54e1\u306f\u65b0\u6280\u8853\u306b\u9069\u5fdc\u3059\u308b\u305f\u3081\u306e\u518d\u8a13\u7df4\u304c\u5fc5\u8981\u306b\u306a\u308a\u307e\u3059\u3002)</small>", "options": ["retraining", "harassment", "corporate governance", "infringement"], "answer": 0, "explanation": "\u6b63\u89e3\u306f\u300cretraining\u300d\u3067\u3059\u3002\u65b0\u3057\u3044\u4ed5\u4e8b\u3084\u6280\u8853\u306b\u5bfe\u5fdc\u3059\u308b\u305f\u3081\u306e\u518d\u8a13\u7df4\u3092\u610f\u5473\u3057\u307e\u3059\u3002"}, {"q": "A: Why is John on medical leave?<br>B: He collapsed from severe [ &nbsp;&nbsp;&nbsp; ] after doing 80-hour weeks. <br><small>(\u5f7c\u306f\u903180\u6642\u9593\u50cd\u3044\u305f\u5f8c\u3001\u91cd\u5ea6\u306e\u904e\u52b4\u3067\u5012\u308c\u307e\u3057\u305f\u3002)</small>", "options": ["gender equality", "compliance", "overwork", "transparency"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300coverwork\u300d\u3067\u3059\u3002\u904e\u5ea6\u306e\u52b4\u50cd\u3001\u50cd\u304d\u3059\u304e\u308b\u3053\u3068\u3092\u610f\u5473\u3057\u307e\u3059\u3002"}, {"q": "A: Why are patents so important for tech companies?<br>B: Because they protect their [ &nbsp;&nbsp;&nbsp; ] from being copied. <br><small>(\u81ea\u793e\u306e\u77e5\u7684\u8ca1\u7523\u304c\u30b3\u30d4\u30fc\u3055\u308c\u308b\u306e\u3092\u9632\u3050\u304b\u3089\u3067\u3059\u3002)</small>", "options": ["corporate governance", "intellectual property", "consent", "integrity"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300cintellectual property\u300d\u3067\u3059\u3002\u767a\u660e\u3084\u30c7\u30b6\u30a4\u30f3\u306a\u3069\u306e\u77e5\u7684\u8ca1\u7523\u3092\u610f\u5473\u3057\u307e\u3059\u3002"}, {"q": "A: They used our logo without permission.<br>B: That is a clear case of trademark [ &nbsp;&nbsp;&nbsp; ]. <br><small>(\u305d\u308c\u306f\u660e\u3089\u304b\u306a\u5546\u6a19\u6a29\u306e\u4fb5\u5bb3\u3067\u3059\u3002)</small>", "options": ["compliance", "retraining", "infringement", "transparency"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300cinfringement\u300d\u3067\u3059\u3002\u6a29\u5229\u3084\u898f\u5247\u3092\u7834\u308b\u3053\u3068\uff08\u4fb5\u5bb3\uff09\u3092\u610f\u5473\u3057\u307e\u3059\u3002"}, {"q": "A: We want to reduce our plastic waste.<br>B: Let's switch to [ &nbsp;&nbsp;&nbsp; ] packaging options. <br><small>(\u74b0\u5883\u306b\u512a\u3057\u3044\u30d1\u30c3\u30b1\u30fc\u30b8\u306e\u9078\u629e\u80a2\u306b\u5207\u308a\u66ff\u3048\u307e\u3057\u3087\u3046\u3002)</small>", "options": ["eco-friendly", "impartial", "sketchy", "over-the-top"], "answer": 0, "explanation": "\u6b63\u89e3\u306f\u300ceco-friendly\u300d\u3067\u3059\u3002\u74b0\u5883\u306b\u914d\u616e\u3057\u305f\u3001\u5730\u7403\u306b\u512a\u3057\u3044\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: Why did the investors lose trust in the CEO?<br>B: Due to scandals and very poor [ &nbsp;&nbsp;&nbsp; ]. <br><small>(\u30b9\u30ad\u30e3\u30f3\u30c0\u30eb\u3068\u975e\u5e38\u306b\u52a3\u60aa\u306a\u4f01\u696d\u7d71\u6cbb\u306e\u305f\u3081\u3067\u3059\u3002)</small>", "options": ["gender equality", "corporate governance", "infringement", "overwork"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300ccorporate governance\u300d\u3067\u3059\u3002\u4f1a\u793e\u306e\u7ba1\u7406\u4f53\u5236\u3084\u610f\u601d\u6c7a\u5b9a\u30d7\u30ed\u30bb\u30b9\uff08\u4f01\u696d\u7d71\u6cbb\uff09\u3092\u610f\u5473\u3057\u307e\u3059\u3002"}, {"q": "A: Has the pay gap between men and women been resolved here?<br>B: Yes, the company strictly promotes [ &nbsp;&nbsp;&nbsp; ]. <br><small>(\u306f\u3044\u3001\u4f1a\u793e\u306f\u7537\u5973\u5e73\u7b49\u3092\u53b3\u683c\u306b\u63a8\u9032\u3057\u3066\u3044\u307e\u3059\u3002)</small>", "options": ["intellectual property", "harassment", "gender equality", "backlash"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300cgender equality\u300d\u3067\u3059\u3002\u6027\u5225\u306b\u3088\u308b\u5dee\u5225\u306e\u306a\u3044\u7537\u5973\u5e73\u7b49\u3092\u610f\u5473\u3057\u307e\u3059\u3002"}, {"q": "A: We must ensure all products meet safety standards.<br>B: Exactly, [ &nbsp;&nbsp;&nbsp; ] with the law is our top priority. <br><small>(\u305d\u306e\u901a\u308a\u3001\u6cd5\u5f8b\u306e\u30b3\u30f3\u30d7\u30e9\u30a4\u30a2\u30f3\u30b9\uff08\u9075\u5b88\uff09\u304c\u6700\u512a\u5148\u4e8b\u9805\u3067\u3059\u3002)</small>", "options": ["infringement", "compliance", "transparency", "retraining"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300ccompliance\u300d\u3067\u3059\u3002\u898f\u5247\u3084\u6cd5\u5f8b\u306b\u5f93\u3046\u3053\u3068\uff08\u30b3\u30f3\u30d7\u30e9\u30a4\u30a2\u30f3\u30b9\uff09\u3092\u610f\u5473\u3057\u307e\u3059\u3002"}, {"q": "A: Can we use the customer's photo for our ads?<br>B: Only if we get their written [ &nbsp;&nbsp;&nbsp; ] first. <br><small>(\u4e8b\u524d\u306b\u5f7c\u3089\u306e\u66f8\u9762\u306b\u3088\u308b\u540c\u610f\u3092\u5f97\u305f\u5834\u5408\u306e\u307f\u53ef\u80fd\u3067\u3059\u3002)</small>", "options": ["backlash", "overwork", "consent", "harassment"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300cconsent\u300d\u3067\u3059\u3002\u8a31\u53ef\u3084\u627f\u8afe\u3001\u540c\u610f\u3092\u610f\u5473\u3059\u308b\u540d\u8a5e\u3067\u3059\u3002"}, {"q": "A: The mediator seems to favor the other side.<br>B: That's a problem. A mediator must remain completely [ &nbsp;&nbsp;&nbsp; ]. <br><small>(\u305d\u308c\u306f\u554f\u984c\u3067\u3059\u3002\u8abf\u505c\u8005\u306f\u5b8c\u5168\u306b\u516c\u5e73\u3067\u306a\u3051\u308c\u3070\u306a\u308a\u307e\u305b\u3093\u3002)</small>", "options": ["shady", "impartial", "flashy", "sketchy"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300cimpartial\u300d\u3067\u3059\u3002\u504f\u308a\u304c\u306a\u304f\u516c\u5e73\u306a\u3068\u3044\u3046\u610f\u5473\u306e\u5f62\u5bb9\u8a5e\u3067\u3059\u3002"}, {"q": "A: Why is the new manager so highly respected?<br>B: Because he leads with absolute [ &nbsp;&nbsp;&nbsp; ]. <br><small>(\u7d76\u5bfe\u7684\u306a\u8aa0\u5b9f\u3055\u3092\u6301\u3063\u3066\u30ea\u30fc\u30c9\u3057\u3066\u3044\u308b\u304b\u3089\u3067\u3059\u3002)</small>", "options": ["infringement", "integrity", "backlash", "compliance"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300cintegrity\u300d\u3067\u3059\u3002\u9053\u5fb3\u7684\u3067\u6b63\u76f4\u306a\u632f\u308b\u821e\u3044\uff08\u8aa0\u5b9f\u3055\uff09\u3092\u610f\u5473\u3057\u307e\u3059\u3002"}, {"q": "A: The employee was fired for making inappropriate comments.<br>B: Good. We have a zero-tolerance policy for [ &nbsp;&nbsp;&nbsp; ]. <br><small>(\u826f\u3044\u3053\u3068\u3067\u3059\u306d\u3002\u5f53\u793e\u306f\u5acc\u304c\u3089\u305b\u306b\u5bfe\u3057\u3066\u30bc\u30ed\u30c8\u30ec\u30e9\u30f3\u30b9\u65b9\u91dd\u3092\u6301\u3063\u3066\u3044\u307e\u3059\u3002)</small>", "options": ["consent", "transparency", "harassment", "retraining"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300charassment\u300d\u3067\u3059\u3002\u4e0d\u5feb\u3067\u653b\u6483\u7684\u306a\u884c\u70ba\uff08\u5acc\u304c\u3089\u305b\uff09\u3092\u610f\u5473\u3057\u307e\u3059\u3002"}, {"q": "A: The customer is getting very angry and shouting.<br>B: We need to [ &nbsp;&nbsp;&nbsp; ] this to the manager immediately. <br><small>(\u3059\u3050\u306b\u30de\u30cd\u30fc\u30b8\u30e3\u30fc\u306b\u30a8\u30b9\u30ab\u30ec\u30fc\u30c8\u3055\u305b\u308b\uff08\u4e0a\u3052\u308b\uff09\u5fc5\u8981\u304c\u3042\u308a\u307e\u3059\u3002)</small>", "options": ["mitigate", "escalate", "brush aside", "sit by"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300cescalate\u300d\u3067\u3059\u3002\u72b6\u6cc1\u3092\u60aa\u5316\u3055\u305b\u308b\u3001\u307e\u305f\u306f\u4e0a\u306e\u30ec\u30d9\u30eb\u306b\u5f15\u304d\u4e0a\u3052\u308b\uff08\u30a8\u30b9\u30ab\u30ec\u30fc\u30c8\u3059\u308b\uff09\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: Is your current salary enough to live on?<br>B: Barely, but I manage to [ &nbsp;&nbsp;&nbsp; ]. <br><small>(\u304b\u308d\u3046\u3058\u3066\u3067\u3059\u304c\u3001\u306a\u3093\u3068\u304b\u3084\u3063\u3066\u3044\u3051\u3066\u3044\u307e\u3059\u3002)</small>", "options": ["pass by", "stand by", "drop by", "get by"], "answer": 3, "explanation": "\u6b63\u89e3\u306f\u300cget by\u300d\u3067\u3059\u3002\u9650\u3089\u308c\u305f\u8cc7\u6e90\u3067\u306a\u3093\u3068\u304b\u3084\u3063\u3066\u3044\u304f\u3001\u751f\u304d\u629c\u304f\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: I can't believe it's already December.<br>B: I know! Time seems to [ &nbsp;&nbsp;&nbsp; ] so fast. <br><small>(\u672c\u5f53\u3060\u306d\uff01\u6642\u304c\u904e\u304e\u308b\u306e\u304c\u3068\u3066\u3082\u65e9\u3044\u6c17\u304c\u3057\u307e\u3059\u3002)</small>", "options": ["go by", "run by", "come by", "sit by"], "answer": 0, "explanation": "\u6b63\u89e3\u306f\u300cgo by\u300d\u3067\u3059\u3002\u6642\u9593\u304c\u7d4c\u904e\u3059\u308b\u3001\u6642\u304c\u904e\u304e\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: I'm really nervous about making this complaint.<br>B: Don't worry, I will [ &nbsp;&nbsp;&nbsp; ] you. <br><small>(\u5fc3\u914d\u3057\u306a\u3044\u3067\u3001\u79c1\u304c\u3042\u306a\u305f\u3092\u652f\u6301\u3057\u307e\u3059\u3002)</small>", "options": ["walk by", "slip by", "stand by", "fly by"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300cstand by\u300d\u3067\u3059\u3002\u4eba\u3092\u652f\u6301\u3059\u308b\u3001\u307e\u305f\u306f\u52a9\u3051\u308b\u6e96\u5099\u304c\u3067\u304d\u3066\u3044\u308b\uff08\u5473\u65b9\u3059\u308b\uff09\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: Where did you get that rare vintage watch?<br>B: It\u2019s very hard to [ &nbsp;&nbsp;&nbsp; ], but I found it online. <br><small>(\u624b\u306b\u5165\u308c\u308b\u306e\u306f\u3068\u3066\u3082\u96e3\u3057\u3044\u306e\u3067\u3059\u304c\u3001\u30aa\u30f3\u30e9\u30a4\u30f3\u3067\u898b\u3064\u3051\u307e\u3057\u305f\u3002)</small>", "options": ["come by", "drive by", "sail by", "stand by"], "answer": 0, "explanation": "\u6b63\u89e3\u306f\u300ccome by\u300d\u3067\u3059\u3002\u73cd\u3057\u3044\u3082\u306e\u306a\u3069\u3092\u624b\u306b\u5165\u308c\u308b\u3001\u5165\u624b\u3059\u308b\u3068\u3044\u3046\u610f\u5473\u304c\u3042\u308a\u307e\u3059\u3002"}, {"q": "A: Did you see Mark this morning?<br>B: Yes, I saw him [ &nbsp;&nbsp;&nbsp; ] the office window. <br><small>(\u306f\u3044\u3001\u5f7c\u304c\u30aa\u30d5\u30a3\u30b9\u306e\u7a93\u3092\u901a\u308a\u904e\u304e\u308b\u306e\u3092\u898b\u307e\u3057\u305f\u3002)</small>", "options": ["live by", "pass by", "abide by", "stand by"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300cpass by\u300d\u3067\u3059\u3002\u4eba\u3084\u7269\u306e\u524d\u3092\u901a\u308a\u904e\u304e\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: Are you free after work today?<br>B: I can [ &nbsp;&nbsp;&nbsp; ] your house for a few minutes. <br><small>(\u3042\u306a\u305f\u306e\u5bb6\u306b\u6570\u5206\u9593\u3001\u3061\u3087\u3063\u3068\u7acb\u3061\u5bc4\u308b\u3053\u3068\u304c\u3067\u304d\u307e\u3059\u3002)</small>", "options": ["go by", "sit by", "stop by", "get by"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300cstop by\u300d\u3067\u3059\u3002\u77ed\u6642\u9593\u3001\u6c17\u8efd\u306b\u7acb\u3061\u5bc4\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: I forgot my jacket at your place.<br>B: I'll [ &nbsp;&nbsp;&nbsp; ] tomorrow and drop it off. <br><small>(\u660e\u65e5\u7acb\u3061\u5bc4\u3063\u3066\u5c4a\u3051\u308b\u3088\u3002)</small>", "options": ["fly by", "swing by", "abide by", "pass by"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300cswing by\u300d\u3067\u3059\u3002\u300cstop by\u300d\u3068\u540c\u69d8\u306b\u3001\u77ed\u6642\u9593\u7acb\u3061\u5bc4\u308b\u3068\u3044\u3046\u610f\u5473\u306e\u30ab\u30b8\u30e5\u30a2\u30eb\u306a\u8868\u73fe\u3067\u3059\u3002"}, {"q": "A: Did she ignore you in the hallway?<br>B: Yeah, she just decided to [ &nbsp;&nbsp;&nbsp; ] without saying hello. <br><small>(\u3048\u3048\u3001\u5f7c\u5973\u306f\u6328\u62f6\u3082\u305b\u305a\u306b\u305d\u3070\u3092\u6b69\u3044\u3066\u901a\u308a\u904e\u304e\u308b\u3053\u3068\u306b\u3057\u305f\u3088\u3046\u3067\u3059\u3002)</small>", "options": ["stand by", "live by", "walk by", "run by"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300cwalk by\u300d\u3067\u3059\u3002\u6b69\u3044\u3066\u901a\u308a\u904e\u304e\u308b\u3001\u305d\u3070\u3092\u6b69\u304f\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: I have a great idea for the new campaign.<br>B: You should [ &nbsp;&nbsp;&nbsp; ] it the boss first. <br><small>(\u307e\u305a\u306f\u30dc\u30b9\u306b\u78ba\u8a8d\u306e\u305f\u3081\u306b\u8a71\u3059\u3079\u304d\u3067\u3059\u3002)</small>", "options": ["stand by", "pass by", "come by", "run by"], "answer": 3, "explanation": "\u6b63\u89e3\u306f\u300crun by\u300d\u3067\u3059\u3002\u627f\u8a8d\u3084\u30d5\u30a3\u30fc\u30c9\u30d0\u30c3\u30af\u3092\u5f97\u308b\u305f\u3081\u306b\u8ab0\u304b\u306b\u78ba\u8a8d\u3059\u308b\u30fb\u8a71\u3059\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: Did anyone help the victim?<br>B: No, everyone just decided to [ &nbsp;&nbsp;&nbsp; ] and watch. <br><small>(\u3044\u3044\u3048\u3001\u307f\u3093\u306a\u305f\u3060\u898b\u3066\u898b\u306c\u3075\u308a\u3092\u3057\u3066\u508d\u89b3\u3059\u308b\u3053\u3068\u306b\u3057\u307e\u3057\u305f\u3002)</small>", "options": ["sit by", "get by", "abide by", "drop by"], "answer": 0, "explanation": "\u6b63\u89e3\u306f\u300csit by\u300d\u3067\u3059\u3002\u884c\u52d5\u3092\u8d77\u3053\u3059\u3079\u304d\u6642\u306b\u4f55\u3082\u3057\u306a\u3044\u3001\u508d\u89b3\u3059\u308b\u30fb\u898b\u3066\u898b\u306c\u3075\u308a\u3092\u3059\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: I can't believe the vacation is over.<br>B: I know, the week just seemed to [ &nbsp;&nbsp;&nbsp; ]. <br><small>(\u672c\u5f53\u3060\u306d\u3001\u3053\u306e\uff11\u9031\u9593\u306f\u3042\u3063\u3068\u3044\u3046\u9593\u306b\u904e\u304e\u305f\u6c17\u304c\u3059\u308b\u3088\u3002)</small>", "options": ["stand by", "run by", "fly by", "walk by"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300cfly by\u300d\u3067\u3059\u3002\u6642\u9593\u306a\u3069\u304c\u3042\u3063\u3068\u3044\u3046\u9593\u306b\u904e\u304e\u308b\uff08\u98db\u3076\u3088\u3046\u306b\u904e\u304e\u308b\uff09\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: Did you apply for the scholarship?<br>B: No, I forgot the deadline and let the chance [ &nbsp;&nbsp;&nbsp; ]. <br><small>(\u3044\u3044\u3048\u3001\u7de0\u3081\u5207\u308a\u3092\u5fd8\u308c\u3066\u30c1\u30e3\u30f3\u30b9\u3092\u9003\u3057\u3066\uff08\u6c17\u3065\u304b\u308c\u305a\u306b\u904e\u304e\u3066\uff09\u3057\u307e\u3044\u307e\u3057\u305f\u3002)</small>", "options": ["abide by", "slip by", "live by", "stand by"], "answer": 1, "explanation": "\u6b63\u89e3\u306f\u300cslip by\u300d\u3067\u3059\u3002\u6a5f\u4f1a\u306a\u3069\u304c\u6c17\u3065\u304b\u308c\u305a\u306b\u904e\u304e\u308b\u3001\u9003\u3057\u3066\u3057\u307e\u3046\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}, {"q": "A: I don't agree with the new dress code.<br>B: Regardless, all employees must [ &nbsp;&nbsp;&nbsp; ] the rules. <br><small>(\u305d\u308c\u3067\u3082\u3001\u5168\u5f93\u696d\u54e1\u306f\u898f\u5247\u306b\u5f93\u308f\u306a\u3051\u308c\u3070\u306a\u308a\u307e\u305b\u3093\u3002)</small>", "options": ["run by", "slip by", "abide by", "fly by"], "answer": 2, "explanation": "\u6b63\u89e3\u306f\u300cabide by\u300d\u3067\u3059\u3002\u898f\u5247\u3084\u6cd5\u5f8b\u306a\u3069\u306b\u5f93\u3046\u3068\u3044\u3046\u610f\u5473\u306e\u30d5\u30ec\u30fc\u30ba\u3067\u3059\u3002"}, {"q": "A: He always tells the truth, no matter what.<br>B: Honesty is a great principle to [ &nbsp;&nbsp;&nbsp; ]. <br><small>(\u6b63\u76f4\u3055\u306f\u3001\u305d\u308c\u306b\u5f93\u3063\u3066\u751f\u304d\u308b\u3079\u304d\u7d20\u6674\u3089\u3057\u3044\u539f\u5247\u3067\u3059\u3002)</small>", "options": ["pass by", "stop by", "sit by", "live by"], "answer": 3, "explanation": "\u6b63\u89e3\u306f\u300clive by\u300d\u3067\u3059\u3002\u7279\u5b9a\u306e\u539f\u5247\u3084\u4fe1\u5ff5\u306a\u3069\u306b\u5f93\u3063\u3066\u751f\u304d\u308b\u3068\u3044\u3046\u610f\u5473\u3067\u3059\u3002"}];
+    
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedOptionIndex = null;
+    let errors = [];
+
+    const questionNumberEl = document.getElementById('question-number');
+    const questionTextEl = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const nextBtn = document.getElementById('next-btn');
+    const progressBar = document.getElementById('progress-bar');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultsScreen = document.getElementById('results-screen');
+    const scoreText = document.getElementById('score-text');
+    const errorsContainer = document.getElementById('errors-container');
+
+    function loadQuestion() {
+        selectedOptionIndex = null;
+        nextBtn.disabled = true;
+        
+        const currentQuestion = questions[currentQuestionIndex];
+        questionNumberEl.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+        questionTextEl.innerHTML = currentQuestion.q;
+        
+        // Update Progress
+        const progressPercentage = (currentQuestionIndex / questions.length) * 100;
+        progressBar.style.width = progressPercentage + '%';
+        
+        optionsContainer.innerHTML = '';
+        currentQuestion.options.forEach((option, index) => {
+            const optionDiv = document.createElement('div');
+            optionDiv.className = 'option';
+            optionDiv.textContent = option;
+            optionDiv.onclick = () => selectOption(index, optionDiv);
+            optionsContainer.appendChild(optionDiv);
+        });
+    }
+
+    function selectOption(index, element) {
+        selectedOptionIndex = index;
+        
+        const allOptions = document.querySelectorAll('.option');
+        allOptions.forEach(opt => opt.classList.remove('selected'));
+        
+        element.classList.add('selected');
+        nextBtn.disabled = false;
+    }
+
+    nextBtn.onclick = () => {
+        const currentQuestion = questions[currentQuestionIndex];
+        
+        // Check answer
+        if (selectedOptionIndex === currentQuestion.answer) {
+            score++;
+        } else {
+            // Record error
+            errors.push({
+                question: currentQuestion.q,
+                yourAnswer: currentQuestion.options[selectedOptionIndex],
+                correctAnswer: currentQuestion.options[currentQuestion.answer],
+                explanation: currentQuestion.explanation
+            });
+        }
+        
+        currentQuestionIndex++;
+        
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    };
+
+    function showResults() {
+        quizScreen.style.display = 'none';
+        resultsScreen.style.display = 'block';
+        
+        // Final progress bar fill
+        progressBar.style.width = '100%';
+        
+        scoreText.textContent = `You scored ${score} / ${questions.length}`;
+        
+        if (errors.length === 0) {
+            errorsContainer.innerHTML = '<p style="text-align:center; color: #2ecc71;">Perfect! No mistakes made.</p>';
+        } else {
+            errors.forEach(err => {
+                const errDiv = document.createElement('div');
+                errDiv.className = 'error-item';
+                errDiv.innerHTML = `
+                    <div class="error-question">${err.question}</div>
+                    <div style="margin-bottom: 5px;"><strong>Your Answer:</strong> <span style="text-decoration: line-through; color: #7f8c8d;">${err.yourAnswer}</span></div>
+                    <div style="margin-bottom: 5px;"><strong>Correct Answer:</strong> <span style="color: #27ae60;">${err.correctAnswer}</span></div>
+                    <div class="error-explanation">${err.explanation}</div>
+                `;
+                errorsContainer.appendChild(errDiv);
+            });
+        }
+    }
+
+    // Initialize Quiz
+    loadQuestion();
+</script>
+
+</body>
+</html>
